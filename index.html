@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>出場チーム抽選</title>
+<title>キャッチボールクラシック全国大会</title>
 <style>
 :root{--bg:#f2f5f0;--card:#fff;--text:#1c2a22;--sub:#5a6b60;--line:#d5ddd3;--acc:#2c6b4a;--acc-t:#fff;--soft:#e3eee6;--warn:#a3392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a15;--card:#18241d;--text:#e9f1ec;--sub:#9db0a4;--line:#2b3d33;--acc:#6fc596;--acc-t:#0b1a12;--soft:#1f3328;--warn:#f08a7b;color-scheme:dark}}
@@ -68,7 +68,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 </head>
 <body>
 <main>
-<h1 id="hd">出場チーム抽選</h1>
+<h1 id="hd">キャッチボールクラシック全国大会</h1>
 <p class="lead">チーム名を入れて抽選すると、ランダムな順番とレーンが決まります。</p>
 
 <section class="card">
@@ -162,7 +162,7 @@ function render(){
 }
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function textOut(){
- const L=state.lanes,t=state.order;let s="【出場チーム抽選結果】\n";
+ const L=state.lanes,t=state.order;let s="【キャッチボールクラシック全国大会結果】\n";
  for(let g=0;g<Math.ceil(t.length/L);g++){s+="\n"+GN[g]+"グループ\n";
   t.slice(g*L,g*L+L).forEach((n,i)=>{s+=(g*L+i+1)+" "+n+"\n"})}
  return s}
