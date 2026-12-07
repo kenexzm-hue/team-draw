@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>出場チーム抽選</title>
+<style>
+:root{--bg:#f2f5f0;--card:#fff;--text:#1c2a22;--sub:#5a6b60;--line:#d5ddd3;--acc:#2c6b4a;--acc-t:#fff;--soft:#e3eee6;--warn:#a3392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a15;--card:#18241d;--text:#e9f1ec;--sub:#9db0a4;--line:#2b3d33;--acc:#6fc596;--acc-t:#0b1a12;--soft:#1f3328;--warn:#f08a7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111a15;--card:#18241d;--text:#e9f1ec;--sub:#9db0a4;--line:#2b3d33;--acc:#6fc596;--acc-t:#0b1a12;--soft:#1f3328;--warn:#f08a7b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif;line-height:1.6;font-size:16px}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:8px 0 4px;letter-spacing:.02em}
+.lead{color:var(--sub);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:700;margin-bottom:6px}
+textarea,input[type=number]{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:200px;resize:vertical}
+input[type=number]{width:6em}
+textarea:focus,input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--sub);font-size:.9rem;margin:6px 0 0}
+.err{color:var(--warn);font-weight:700;min-height:1.5em;margin:10px 0 0}
+button{font:inherit;font-weight:700;border-radius:8px;border:1px solid var(--acc);padding:12px 18px;cursor:pointer;background:var(--card);color:var(--acc);min-height:48px}
+button.main{background:var(--acc);color:var(--acc-t);flex:1;min-width:160px}
+button.warn{border-color:var(--warn);color:var(--warn)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar button{flex:1;min-width:140px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.group{margin-bottom:14px}
+.group:last-child{margin-bottom:0}
+.gh{display:flex;justify-content:space-between;border-bottom:2px solid var(--acc);padding-bottom:4px;margin-bottom:6px;font-weight:700}
+.gh span{color:var(--sub);font-weight:400;font-size:.9rem}
+.item{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.lane{flex:none;width:3.2em;text-align:center;background:var(--soft);color:var(--acc);border-radius:6px;font-weight:700;font-size:1.05rem;padding:4px 0}
+.no{flex:none;width:2.6em;color:var(--text);font-size:.95rem;text-align:right}
+.name{flex:1;word-break:break-all}
+.note{color:var(--sub);font-size:.85rem}
+#copybox{display:none;min-height:120px;margin-top:10px}
+.sr{position:absolute;left:-9999px}
+.rt{width:100%;border-collapse:collapse;margin-top:8px}.rt th{font-size:.8rem;color:var(--sub);font-weight:400;text-align:center}.rt td{padding:5px 3px;border-bottom:1px dashed var(--line);vertical-align:middle}.rt input{width:4.2em;padding:8px 4px;text-align:center}.rt .lane{width:2.6em}.sm{font-weight:700;text-align:center;width:2.4em}.rk{width:5.6em;font-size:.8rem;text-align:center;line-height:1.3}.rk b{display:block;font-size:1rem}.q{color:var(--acc)}.e{color:var(--sub)}#gtabs button.on{background:var(--acc);color:var(--acc-t)}#r1{margin-top:16px}#mk{width:100%;margin-top:14px}#next{margin-top:14px}
+.tl{font-weight:700;margin-top:12px}.tr{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tb{flex:1;min-width:150px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}.tb h3{font-size:.85rem;margin:0 0 6px}.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{min-height:0;padding:2px 0;width:2.3em;font-size:.8rem;font-weight:400;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--text)}.chip.q{background:var(--acc);color:var(--acc-t);border-color:var(--acc);font-weight:700}.chip.e{opacity:.4}.ta{text-align:center;color:var(--sub);font-size:.85rem;margin:8px 0}
+.bd{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}.bc{flex:none;width:330px}.bt{width:100%;border-collapse:collapse;font-size:.72rem;margin-bottom:10px}.bt caption{text-align:left;font-weight:700;font-size:.8rem;padding:2px 0}.bt th,.bt td{border:1px solid var(--line);padding:2px 4px;text-align:center}.bt th{background:var(--soft);font-weight:400}.bt td.nm{text-align:left}.bt tr.hl td{background:var(--soft);font-weight:700}
+#gtabs,#stabs,#sgtabs,#mk,#mkerr,#next,#adv,#adverr{display:none}
+.mbar{display:flex;flex-wrap:wrap;gap:6px}.mbar button{min-height:0;padding:7px 10px;font-size:.85rem}.mbar button.on{background:var(--acc);color:var(--acc-t)}.mbar button.dn{border-style:dashed}.mbar button:disabled{opacity:.35;cursor:default}
+#r1body,#sgbody{overflow-x:auto}.rt{min-width:640px}.rt td.name{min-width:11em;word-break:normal;overflow-wrap:anywhere}.rt input{width:3.6em}.rt td[id^=n],.rt td[id^=m]{width:auto;min-width:9.5em;text-align:left;white-space:nowrap}
+.rt{min-width:0!important}.rt,.rt tbody{display:block}.rt tr:first-child{display:none}
+.rt tr{display:grid;grid-template-columns:3.2em repeat(4,1fr);gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
+.rt td{display:block;border:0;padding:0}
+.rt td:nth-child(1){grid-row:1;grid-column:1}.rt td.name{grid-row:1;grid-column:2/-1;align-self:center;min-width:0}
+.rt td:nth-child(3){grid-row:2;grid-column:2}.rt td:nth-child(4){grid-row:2;grid-column:3}
+.rt td:nth-child(5):not(:last-child){grid-row:2;grid-column:4}.rt td:nth-child(6):not(:last-child){grid-row:2;grid-column:5}
+.rt td:last-child{grid-row:3;grid-column:2/-1;text-align:left;white-space:normal;min-width:0;width:auto}
+.rt td:last-child:empty{display:none}
+.rt td:last-child b,.rt td:last-child span{display:inline;margin-right:.6em;font-size:.9rem}
+.rt td:last-child::before{content:"次の試合 ";font-size:.8rem;color:var(--sub);margin-right:.4em}
+.rt td.name .note{display:inline;margin-left:.5em}
+.rt td:nth-child(n+3):not(:last-child)::before{display:block;font-size:.7rem;color:var(--sub);font-weight:400}
+#r1body .rt td:nth-child(3)::before{content:"1回目"}#r1body .rt td:nth-child(4)::before{content:"2回目"}#r1body .rt td:nth-child(5)::before{content:"合計"}#r1body .rt td:nth-child(6)::before{content:"順位"}
+#sgbody .rt td:nth-child(3)::before{content:"記録"}#sgbody .rt td:nth-child(4)::before{content:"順位"}
+#sgbody .rt.fn td:nth-child(4)::before{content:"PO"}#sgbody .rt.fn td:nth-child(5)::before{content:"延長"}#sgbody .rt.fn td:nth-child(6)::before{content:"順位"}
+.rt input{width:100%}.rt .rk,.rt .sm{width:auto;text-align:left;font-size:1rem}
+.vm main>section:not(#vw):not(#tv){display:none!important}.vm .lead{display:none}#vw h3{margin:12px 0 4px}.vl{padding:8px 0;border-bottom:1px dashed var(--line);font-size:.95rem}.bt tr.me td{background:var(--soft);outline:2px solid var(--acc);outline-offset:-2px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="hd">出場チーム抽選</h1>
+<p class="lead">チーム名を入れて抽選すると、ランダムな順番とレーンが決まります。</p>
+
+<section class="card">
+<label for="teams">出場チーム(1行に1チーム)</label>
+<textarea id="teams" placeholder="チーム名を1行に1つずつ入力、または貼り付け"></textarea>
+<p class="hint" id="count">0チーム</p>
+<p class="hint">38番の井吹台少年団野球部は、受付に間に合わない見込み(11:30〜12:00到着予定)で、開会式後の入場になる可能性があります。</p>
+<div class="row">
+<div><label for="lanes">レーン数</label><input type="number" id="lanes" min="1" max="99" value="16"></div>
+<button class="main" id="draw" type="button">抽選する</button>
+</div>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section id="out" hidden>
+<div class="bar">
+<button id="copy" type="button">結果をコピー</button>
+<button id="redo" class="warn" type="button">やり直す</button>
+</div>
+<textarea id="copybox" readonly aria-label="コピー用の結果"></textarea>
+<div class="card" id="list"></div>
+<p class="note" id="stamp"></p>
+</section>
+<section id="mb" class="card" hidden style="margin-top:16px">
+<h2>試合順の入力</h2>
+<p class="hint" id="mbmsg"></p>
+<div class="mbar" id="mbar"></div>
+<button class="main" id="nxt" type="button" style="width:100%;margin-top:12px">次の試合へ</button>
+</section>
+<section id="r1" class="card" hidden>
+<h2>1回戦の結果を入力</h2>
+<p class="hint">1回目と2回目の記録を入れます。合計の多い順に並び、上位8チームが2回戦、残りが敗者復活①へ進みます。</p>
+<div class="bar" id="gtabs" style="margin-top:10px"></div>
+<button class="warn" id="t1" type="button" style="width:100%;margin-top:12px">テスト用:この試合をランダム入力</button>
+<div id="r1body"></div>
+<button class="main" id="mk" type="button">2回戦・敗者復活戦①のレーンを作る</button>
+<p class="err" id="mkerr" role="alert"></p>
+<div id="next"></div>
+</section>
+<section id="sg" class="card" hidden style="margin-top:16px">
+<h2>2回戦以降の結果を入力</h2>
+<p class="hint">2回戦以降は1回の記録です。入力すると順位と行き先が出ます。</p>
+<div class="bar" id="stabs" style="margin-top:10px"></div>
+<div class="bar" id="sgtabs"></div>
+<button class="warn" id="t2" type="button" style="width:100%;margin-top:12px">テスト用:この試合をランダム入力</button>
+<div id="sgbody"></div>
+<button class="main" id="adv" type="button" style="width:100%;margin-top:14px">次のレーンを作る</button>
+<p class="err" id="adverr" role="alert"></p>
+</section>
+<section id="vw" class="card" hidden style="margin-top:16px">
+<h2>チーム別の結果</h2>
+<label for="vno">チームNo</label>
+<input type="number" id="vno" min="1" max="64" inputmode="numeric">
+<p class="hint" id="vmsg">チームNoを入れると、これまでの結果と次の試合が出ます。</p>
+<div id="vout"></div>
+</section>
+<section id="tv" class="card" hidden style="margin-top:16px">
+<h2>全体のトーナメント図</h2>
+<p class="hint">横にスクロールして全体を見られます。Noは通し番号、色が付いた行は勝ち上がりです。</p>
+<p class="err" id="tvsel" style="min-height:1.5em;color:var(--text)"></p>
+<div id="tvbody"></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="team-lottery-v1";
+let state=null;
+
+function rand(n){const m=Math.floor(4294967296/n)*n;const b=new Uint32Array(1);do{crypto.getRandomValues(b)}while(b[0]>=m);return b[0]%n}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function parse(){const seen=new Set(),out=[],dup=[];
+ $("teams").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>{if(seen.has(s))dup.push(s);else{seen.add(s);out.push(s)}});
+ return {teams:out,dup}}
+function lanesVal(){const v=parseInt($("lanes").value,10);return v>0?v:0}
+function save(){if(VIEW)return;if(!busy){busy=1;try{auto();tvrender();mbrender()}catch(e){}busy=0}try{localStorage.setItem(KEY,JSON.stringify({input:$("teams").value,lanes:$("lanes").value,state}))}catch(e){}syncSoon()}
+function updCount(){$("count").textContent=parse().teams.length+"チーム"}
+
+function render(){
+ $("r1").hidden=!state;$("sg").hidden=true;if(!state){$("out").hidden=true;return}
+ const L=state.lanes,t=state.order;const groups=Math.ceil(t.length/L);
+ let h="";
+ for(let g=0;g<groups;g++){
+  const part=t.slice(g*L,g*L+L);
+  h+='<div class="group"><div class="gh">'+GN[g]+'グループ<span>'+part.length+'チーム</span></div>';
+  part.forEach((n,i)=>{h+='<div class="item"><div class="lane">'+(i+1)+'</div><div class="no"><b>'+(g*L+i+1)+'</b></div><div class="name">'+esc(n)+'</div></div>'});
+  h+='</div>'}
+ $("list").innerHTML=h;
+ $("stamp").textContent="抽選日時: "+state.at+"　全"+t.length+"チーム・レーン数"+L;
+ $("out").hidden=false;r1render();sgrender();
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function textOut(){
+ const L=state.lanes,t=state.order;let s="【出場チーム抽選結果】\n";
+ for(let g=0;g<Math.ceil(t.length/L);g++){s+="\n"+GN[g]+"グループ\n";
+  t.slice(g*L,g*L+L).forEach((n,i)=>{s+=(g*L+i+1)+" "+n+"\n"})}
+ return s}
+
+$("teams").addEventListener("input",()=>{updCount();save()});
+$("lanes").addEventListener("input",save);
+
+$("draw").addEventListener("click",()=>{
+ const {teams,dup}=parse(),L=lanesVal();
+ if(state){$("err").textContent="すでに抽選済みです。やり直す場合は「やり直す」を押してください。";return}
+ if(teams.length<2){$("err").textContent="チームを2つ以上入力してください。";return}
+ if(!L){$("err").textContent="レーン数は1以上の数字で入力してください。";return}
+ $("err").textContent=dup.length?"同じ名前を除きました: "+dup.join("、"):"";
+ state={order:shuffle(teams.slice()),lanes:L,at:new Date().toLocaleString("ja-JP")};
+ $("teams").readOnly=true;$("lanes").readOnly=true;
+ save();render();
+ $("out").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+let armed=false,tm=null;
+$("redo").addEventListener("click",()=>{
+ if(!armed){armed=true;$("redo").textContent="本当にやり直す(結果が消えます)";tm=setTimeout(reset,4000);return}
+ clearTimeout(tm);armed=false;$("redo").textContent="やり直す";
+ state=null;$("teams").readOnly=false;$("lanes").readOnly=false;$("err").textContent="";
+ $("copybox").style.display="none";save();render();window.scrollTo({top:0,behavior:"smooth"});
+});
+function reset(){armed=false;$("redo").textContent="やり直す"}
+
+$("copy").addEventListener("click",async()=>{
+ const s=textOut(),box=$("copybox");
+ try{await navigator.clipboard.writeText(s);$("copy").textContent="コピーしました";setTimeout(()=>$("copy").textContent="結果をコピー",2000)}
+ catch(e){box.value=s;box.style.display="block";box.focus();box.select();$("copy").textContent="下の文字をコピーしてください"}
+});
+
+let cg=0;const GN="ABCD",CUT=8;
+function r1get(g,i){state.r1=state.r1||{};return state.r1[g*100+i]||["",""]}
+function calc(g){const L=state.lanes,t=state.order,rows=[];
+ for(let i=0;i<L;i++){const idx=g*L+i;if(idx>=t.length)break;const v=r1get(g,i),a=parseInt(v[0],10),b=parseInt(v[1],10);rows.push({g,lane:i+1,name:t[idx],a:isNaN(a)?null:a,b:isNaN(b)?null:b})}
+ rows.forEach(r=>{r.ok=r.a!==null&&r.b!==null;r.sum=r.ok?r.a+r.b:-1;r.best=r.ok?Math.max(r.a,r.b):-1});
+ rows.sort((x,y)=>y.sum-x.sum||y.best-x.best||x.lane-y.lane);rows.forEach((r,i)=>r.rank=i+1);return rows}
+function split(g){const rows=calc(g),cut=Math.min(CUT,rows.length);let q=rows.slice(0,cut),e=rows.slice(cut);
+ if(cut<rows.length&&rows[cut-1].ok&&rows[cut].ok&&rows[cut-1].sum===rows[cut].sum&&rows[cut-1].best===rows[cut].best){
+  const s=rows[cut-1],tied=rows.filter(r=>r.sum===s.sum&&r.best===s.best),sure=rows.filter(r=>r.sum>s.sum||(r.sum===s.sum&&r.best>s.best)),k=cut-sure.length,sig=tied.map(r=>r.lane).join(",");
+  state.lot=state.lot||{};
+  if(!state.lot[g]||state.lot[g].sig!==sig){const pool=shuffle(tied.slice());state.lot[g]={sig,win:pool.slice(0,k).map(r=>r.lane)};save()}
+  const w=state.lot[g].win;tied.forEach(r=>r.lot=true);q=sure.concat(tied.filter(r=>w.includes(r.lane)));e=rows.filter(r=>!q.includes(r))}
+ return{rows,q,e}}
+function r1render(){if(!state)return;const L=state.lanes,ng=Math.ceil(state.order.length/L);
+ $("gtabs").innerHTML=Array.from({length:ng},(_,g)=>'<button type="button" data-g="'+g+'"'+(g===cg?' class="on"':'')+'>'+GN[g]+'グループ</button>').join("");
+ [...$("gtabs").children].forEach(b=>b.onclick=()=>{cg=+b.dataset.g;r1render()});
+ const rows=[];for(let i=0;i<L&&cg*L+i<state.order.length;i++){const v=r1get(cg,i),inp=k=>'<td><input type="number" inputmode="numeric" min="0" data-i="'+i+'" data-k="'+k+'" value="'+v[k]+'" aria-label="'+(k?'2回目':'1回目')+'"></td>';
+  rows.push('<tr><td><div class="lane">'+(i+1)+'</div></td><td class="name"><b>'+(cg*L+i+1)+'</b> '+esc(state.order[cg*L+i])+'</td>'+inp(0)+inp(1)+'<td class="sm" id="s'+(i+1)+'"></td><td class="rk" id="k'+(i+1)+'"></td></tr>')}
+ $("r1body").innerHTML='<table class="rt"><tr><th>レーン</th><th>チーム</th><th>1回目</th><th>2回目</th><th>合計</th><th>順位</th></tr>'+rows.join("")+'</table>';
+ $("r1body").querySelectorAll("input").forEach(el=>el.oninput=()=>{const i=+el.dataset.i,k=+el.dataset.k;state.r1=state.r1||{};const key=cg*100+i,v=state.r1[key]||["",""];v[k]=el.value;state.r1[key]=v;save();r1upd()});
+ r1upd()}
+function r1upd(){const {rows,q}=split(cg);rows.forEach(r=>{$("s"+r.lane).textContent=r.ok?r.sum:"";const inq=q.includes(r);$("k"+r.lane).innerHTML=r.ok?'<b>'+r.rank+'位</b><span class="'+(inq?'q':'e')+'">'+(inq?'2回戦':'敗者復活①')+(r.lot?'(抽選)':'')+'</span>':''})}
+$("mk").onclick=()=>{const L=state.lanes,ng=Math.ceil(state.order.length/L),S=[];let miss=0;
+ for(let g=0;g<ng;g++){const s=split(g);miss+=s.rows.filter(r=>!r.ok).length;S.push(s)}
+ if(miss){$("mkerr").textContent="入力がまだのチームが"+miss+"チームあります。";return}
+ $("mkerr").textContent="";let h="";
+ for(let p=0;p<ng;p+=2){const ids=[p,p+1].filter(x=>x<ng),nm=ids.map(g=>GN[g]).join("・");
+  [["q","2回戦"],["e","敗者復活戦①"]].forEach(([k,t])=>{const all=[];ids.forEach(g=>S[g][k].forEach(r=>all.push(r)));all.sort((a,b)=>a.g-b.g||a.lane-b.lane);
+   h+='<div class="group"><div class="gh">'+t+' '+(p/2?'B':'A')+'グループ<span>1回戦'+nm+'から</span></div>'+all.map((r,i)=>'<div class="item"><div class="lane">'+(i+1)+'</div><div class="no"><b>'+(r.g*L+r.lane)+'</b></div><div class="name">'+esc(r.name)+'<div class="note">1回戦 '+GN[r.g]+'グループ '+r.rank+'位 '+r.sum+'</div></div></div>').join("")+'</div>'})}
+ $("next").innerHTML=h;initSt(S,ng)};
+let sk="q2",sg=0;const ORD=["q2","e1","e2","sf","fn"],SN={q2:"2回戦",e1:"敗者復活①",e2:"敗者復活②",sf:"準決勝",fn:"決勝"},CT={q2:6,e1:6,e2:2,sf:4},DQ={q2:"準決勝",e1:"敗者復活②",e2:"準決勝",sf:"決勝"},DE={q2:"敗者復活②",e1:"敗退",e2:"敗退",sf:"敗退"};
+function mkG(l){return l.sort((a,b)=>a.oi-b.oi)}
+function initSt(S,ng){state.st={q2:[],e1:[]};state.rec={};
+ for(let p=0;p<ng;p+=2)["q","e"].forEach(k=>{const l=[];[p,p+1].filter(x=>x<ng).forEach(g=>S[g][k].forEach(r=>l.push({n:r.name,o:"1回戦 "+GN[r.g]+"グループ "+r.rank+"位 "+r.sum,c:0,pr:r.best,pl:r.lane,g:r.g,oi:r.g*100+r.lane})));(l.sort((a,b)=>a.oi-b.oi),state.st[k=="q"?"q2":"e1"].push(l))});
+ sk="q2";sg=0;save();sgrender()}
+function res(k,gi){const fn=k=="fn",rows=state.st[k][gi].map((t,i)=>{const v=(state.rec[k+gi+"_"+i]||[]).map(x=>parseInt(x,10));return{t,lane:i+1,ok:!isNaN(v[0]),r:isNaN(v[0])?-1:v[0],po:v[1]>=0?v[1]:-1,ex:v[2]>=0?v[2]:-1}});
+ const key=x=>fn?[x.r,x.po,x.ex]:[x.r,-x.t.c,x.t.pr],cmp=(a,b)=>{const p=key(a),q=key(b);for(let i=0;i<3;i++)if(p[i]!==q[i])return q[i]-p[i];return 0};
+ rows.sort((a,b)=>cmp(a,b)||a.lane-b.lane);rows.forEach((r,i)=>{r.rank=i+1;if(i&&r.ok&&rows[i-1].ok&&!cmp(rows[i-1],r))r.tie=rows[i-1].tie=1});
+ const cut=CT[k];if(!cut)return{rows,q:[],e:[]};let q=rows.slice(0,cut),e=rows.slice(cut);
+ if(rows[cut]&&rows[cut-1].ok&&rows[cut].ok&&!cmp(rows[cut-1],rows[cut])){const s=rows[cut-1],tied=rows.filter(x=>!cmp(x,s)),sure=rows.filter(x=>cmp(x,s)<0),n=cut-sure.length,sig=tied.map(x=>x.lane).join(),lk=k+gi;state.lot=state.lot||{};
+  if(!state.lot[lk]||state.lot[lk].sig!==sig){state.lot[lk]={sig,win:shuffle(tied.slice()).slice(0,n).map(x=>x.lane)};save()}
+  tied.forEach(x=>x.lot=1);q=sure.concat(tied.filter(x=>state.lot[lk].win.includes(x.lane)));e=rows.filter(x=>!q.includes(x))}
+ return{rows,q,e}}
+function sgrender(){const st=state&&state.st;$("sg").hidden=!st;if(!st)return;
+ const ks=ORD.filter(k=>st[k]);if(!st[sk])sk=ks[0];if(sg>=st[sk].length)sg=0;
+ $("stabs").innerHTML=ks.map(k=>'<button type="button" data-k="'+k+'"'+(k==sk?' class="on"':'')+'>'+SN[k]+'</button>').join("");
+ $("sgtabs").innerHTML=st[sk].length>1?st[sk].map((_,g)=>'<button type="button" data-g="'+g+'"'+(g==sg?' class="on"':'')+'>'+"AB"[g]+'グループ</button>').join(""):"";
+ $("stabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{sk=b.dataset.k;sg=0;sgrender()});
+ $("sgtabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{sg=+b.dataset.g;sgrender()});
+ const fn=sk=="fn";
+ $("sgbody").innerHTML='<table class="rt"><tr><th>レーン</th><th>チーム</th><th>記録</th>'+(fn?'<th>PO</th><th>延長</th>':'')+'<th>順位</th></tr>'+st[sk][sg].map((t,i)=>{const v=state.rec[sk+sg+"_"+i]||[],inp=j=>'<td><input type="number" inputmode="numeric" min="0" data-i="'+i+'" data-j="'+j+'" value="'+(v[j]??"")+'"></td>';
+  return '<tr><td><div class="lane">'+(i+1)+'</div></td><td class="name">'+'<b>'+NOf(t.oi)+'</b> '+esc(t.n)+'<div class="note">'+t.o+'</div></td>'+inp(0)+(fn?inp(1)+inp(2):'')+'<td class="rk" id="g'+(i+1)+'"></td></tr>'}).join("")+'</table>';
+ $("sgbody").querySelectorAll("input").forEach(el=>el.oninput=()=>{const key=sk+sg+"_"+el.dataset.i,v=state.rec[key]||["","",""];v[+el.dataset.j]=el.value;state.rec[key]=v;save();sgupd()});
+ sgupd()}
+function sgupd(){const{rows,q}=res(sk,sg),fn=sk=="fn";rows.forEach(r=>{const el=$("g"+r.lane);if(!r.ok){el.innerHTML="";return}
+ el.innerHTML='<b>'+r.rank+'位</b><span class="'+(fn||q.includes(r)?'q':'e')+'">'+(fn?(r.rank<4?["優勝","準優勝","3位"][r.rank-1]:"")+(r.tie&&r.rank<4?" 同数:PO":""):(q.includes(r)?DQ[sk]:DE[sk])+(r.lot?"(抽選)":""))+'</span>'})}
+$("adv").onclick=()=>{const st=state.st,er=m=>{$("adverr").textContent=m},done=k=>st[k]&&st[k].every((_,g)=>res(k,g).rows.every(r=>r.ok)),
+ tm=(k,g,sel,c)=>res(k,g)[sel].map(r=>({n:r.t.n,o:SN[k]+"AB"[g]+" "+r.rank+"位",c,pr:r.r,pl:r.lane,g}));let nx;
+ if(!st.e2){if(!(done("q2")&&done("e1")))return er("2回戦と敗者復活戦①の記録を全チーム入力してください。");nx="e2"}
+ else if(!st.sf){if(!done("e2"))return er("敗者復活戦②の記録を全チーム入力してください。");nx="sf"}
+ else if(!st.fn){if(!done("sf"))return er("準決勝の記録を全チーム入力してください。");nx="fn"}
+ else return er("決勝まで作成済みです。");
+ er("");if(nx=="e2")st.e2=st.q2.map((_,g)=>mkG(tm("q2",g,"e",0).concat(tm("e1",g,"q",1))));
+ if(nx=="sf")st.sf=st.q2.map((_,g)=>mkG(tm("q2",g,"q",0).concat(tm("e2",g,"q",1))));
+ if(nx=="fn")st.fn=[mkG([].concat(...st.sf.map((_,g)=>tm("sf",g,"q",0))))];
+ sk=nx;sg=0;save();sgrender()};
+const NOf=oi=>Math.floor(oi/100)*state.lanes+oi%100;const ZN=l=>{const z=Math.floor((l-1)/4);return(z*4+1)+"〜"+(z*4+4)};
+function gauss(){const u=(rand(999999)+1)/1000000,v=rand(1000000)/1000000;return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v)}
+const rnd=()=>String(Math.max(80,Math.min(130,Math.round(105+8*gauss()))));
+function lst1(){const L=state.lanes,ng=Math.ceil(state.order.length/L),S=[];for(let g=0;g<ng;g++){const s=split(g);if(s.rows.some(r=>!r.ok))return null;S.push(s)}
+ const o={q2:[],e1:[]};for(let p=0;p<ng;p+=2)["q","e"].forEach(k=>{const l=[];[p,p+1].filter(x=>x<ng).forEach(g=>S[g][k].forEach(r=>l.push({n:r.name,o:"1回戦 "+GN[r.g]+"グループ "+r.rank+"位 "+r.sum,c:0,pr:r.best,pl:r.lane,g:r.g,oi:r.g*100+r.lane})));l.sort((a,b)=>a.oi-b.oi);o[k=="q"?"q2":"e1"].push(l)});return o}
+function bld(nx){const st=state.st;if(!st)return null;const dg=(k,g)=>!!(st[k]&&st[k][g]&&res(k,g).rows.every(r=>r.ok)),tm=(k,g,s,c)=>res(k,g)[s].map(r=>({n:r.t.n,o:SN[k]+" "+"AB"[g]+"グループ "+r.rank+"位 "+r.r,c,pr:r.r,pl:r.lane,g,oi:r.t.oi}));
+ if(nx=="e2")return st.q2.map((_,g)=>dg("q2",g)&&dg("e1",g)?mkG(tm("q2",g,"e",0).concat(tm("e1",g,"q",1))):null);
+ if(nx=="sf")return st.q2.map((_,g)=>dg("q2",g)&&dg("e2",g)?mkG(tm("q2",g,"q",0)).concat(mkG(tm("e2",g,"q",1))):null);
+ if(nx=="fn")return dg("sf",0)&&dg("sf",1)?[mkG([].concat(...st.sf.map((_,g)=>tm("sf",g,"q",0))))]:null;return null}
+function info(d,gi,name,P){if(d=="x")return'<b class="e">敗退</b>';const fn=d=="fn",G=(state.st&&state.st[d])||(P&&P[d])||bld(d),A=(G&&G[fn?0:gi])||((bld(d)||[])[fn?0:gi]),l=A?A.findIndex(t=>t.n==name):-1;
+ return'<b class="q">'+SN[d]+(fn?"":" "+"AB"[gi]+"グループ")+'</b>'+(l>=0?'<span>レーン'+(l+1)+'</span>':'')}
+function r1upd(){const{rows,q}=split(cg),P=lst1();rows.forEach(r=>{$("s"+r.lane).textContent=r.ok?r.sum:"";$("k"+r.lane).innerHTML=r.ok?'<b>'+r.rank+'位</b>'+(r.lot?'<span>(抽選)</span>':''):'';const n=$("n"+r.lane);if(n){const isq=q.includes(r),done=rows.every(x=>x.ok),same=(isq?q:rows.filter(x=>!q.includes(x))).slice().sort((a,b)=>a.lane-b.lane),ln=(cg&1)*CUT+same.indexOf(r)+1;n.innerHTML=r.ok?'<b class="q">'+SN[isq?"q2":"e1"]+" "+"AB"[cg>>1]+"グループ"+'</b>'+(done?'<span>レーン'+ln+'</span>':'<span>全員入力後に確定</span>'):''}})}
+const _r1r=r1render;r1render=function(){_r1r();const t=document.querySelector("#r1body table");if(!t)return;t.rows[0].insertAdjacentHTML("beforeend","<th>次の試合</th>");[...t.rows].slice(1).forEach((tr,i)=>tr.insertAdjacentHTML("beforeend",'<td class="rk" id="n'+(i+1)+'"></td>'));r1upd()};
+const DQk={q2:"sf",e1:"e2",e2:"sf",sf:"fn"},DEk={q2:"e2",e1:"x",e2:"x",sf:"x"};
+function sgupd(){const{rows,q}=res(sk,sg),fn=sk=="fn";rows.forEach(r=>{const a=$("g"+r.lane),m=$("m"+r.lane);if(!r.ok){a.innerHTML="";if(m)m.innerHTML="";return}
+ a.innerHTML='<b>'+r.rank+'位</b>'+(fn&&r.rank<4?'<span class="q">'+["優勝","準優勝","3位"][r.rank-1]+(r.tie?" 同数:PO":"")+'</span>':(r.lot?'<span>(抽選)</span>':''));
+ if(m){const isq=q.includes(r);if(fn)m.innerHTML='';else if((sk=="q2"||sk=="e2")&&isq){const ok=rows.every(x=>x.ok),qs=q.slice().sort((a,b)=>a.t.oi-b.t.oi),ln=(sk=="e2"?CT.q2:0)+qs.indexOf(r)+1;m.innerHTML='<b class="q">準決勝 '+"AB"[sg]+'グループ</b>'+(ok?'<span>レーン'+ln+'</span>':'<span>全員入力後に確定</span>')}else if(sk=="sf"&&isq){const ok=rows.every(x=>x.ok),qs=q.slice().sort((a,b)=>a.t.oi-b.t.oi),ln=sg*CT.sf+qs.indexOf(r)+1;m.innerHTML='<b class="q">決勝</b>'+(ok?'<span>レーン'+ln+'</span>':'<span>全員入力後に確定</span>')}else m.innerHTML=info(isq?DQk[sk]:DEk[sk],sg,r.t.n,null)}})}
+const _sgr=sgrender;sgrender=function(){_sgr();const t=document.querySelector("#sgbody table");if(!t)return;if(sk=="fn")t.classList.add("fn");t.rows[0].insertAdjacentHTML("beforeend","<th>次の試合</th>");[...t.rows].slice(1).forEach((tr,i)=>tr.insertAdjacentHTML("beforeend",'<td class="rk" id="m'+(i+1)+'"></td>'));sgupd()};
+$("adv").onclick=()=>{const st=state.st,er=m=>{$("adverr").textContent=m},nx=["e2","sf","fn"].find(k=>!st[k]);if(!nx)return er("決勝まで作成済みです。");const g=bld(nx);if(!g)return er("前の試合の記録を全チーム入力してください。");st[nx]=g;er("");sk=nx;sg=0;save();sgrender()};
+$("t1").onclick=()=>{const L=state.lanes;state.r1=state.r1||{};for(let i=0;i<L&&cg*L+i<state.order.length;i++)state.r1[cg*100+i]=[rnd(),rnd()];save();r1render()};
+$("t2").onclick=()=>{state.st[sk][sg].forEach((_,i)=>{state.rec[sk+sg+"_"+i]=[rnd(),"",""]});save();sgrender()};
+function board(){const L=state.lanes,ng=Math.ceil(state.order.length/L),st=state.st||{};
+ const tb=(t,hd,rows,hl)=>'<table class="bt"><caption>'+t+'</caption><tr>'+hd.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr data-no="'+r[hd.indexOf("No")]+'"'+(hl[i]?' class="hl"':'')+'>'+r.map((c,j)=>'<td'+(j==hd.indexOf("チーム")?' class="nm"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+ let c1="";for(let g=0;g<ng;g++){const{rows,q}=split(g),dn=rows.every(r=>r.ok),ls=rows.slice().sort((a,b)=>a.lane-b.lane);
+  c1+=tb("1回戦 "+GN[g]+"グループ",["No","チーム","1回目","2回目","合計","順位"],ls.map(r=>[g*L+r.lane,esc(r.name),r.a??"",r.b??"",r.ok?r.sum:"",r.ok?r.rank:""]),ls.map(r=>dn&&q.includes(r)))}
+ const pv=k=>{if(k=="q2"||k=="e1"){const kd=k=="q2"?"q":"e",out=[];for(let p=0;p<ng;p+=2){const sl=Array(2*CUT).fill(null);[p,p+1].filter(x=>x<ng).forEach(g=>{const s=split(g);if(s.rows.every(r=>r.ok))s[kd].slice().sort((a,b)=>a.lane-b.lane).forEach((r,i)=>{sl[(g&1)*CUT+i]={n:r.name,oi:g*100+r.lane}})});out.push(sl)}return out}
+  if(k=="sf"){const out=[];for(let g=0;g<ng/2;g++){const sl=Array(CT.q2+CT.e2).fill(null),fill=(kk,off)=>{if(st[kk]&&st[kk][g]){const R=res(kk,g);if(R.rows.every(r=>r.ok))R.q.slice().sort((a,b)=>a.t.oi-b.t.oi).forEach((r,i)=>{sl[off+i]={n:r.t.n,oi:r.t.oi}})}};fill("q2",0);fill("e2",CT.q2);out.push(sl)}return out}
+  if(k=="fn"&&st.sf){const sl=Array(2*CT.sf).fill(null);st.sf.forEach((G,gi)=>{const R=res("sf",gi);if(R.rows.every(r=>r.ok))R.q.slice().sort((a,b)=>a.t.oi-b.t.oi).forEach((r,i)=>{sl[gi*CT.sf+i]={n:r.t.n,oi:r.t.oi}})});return[sl]}return null};
+ const s1=k=>{const bt=st[k],fn=k=="fn",two=k=="e2"||k=="sf",pk=pv(k),G0=two?Array.from({length:ng/2},(_,g)=>bt&&bt[g]||(pk&&pk[g])||null):(bt||pk);if(!G0)return'<div class="note">'+SN[k]+": 前の試合の入力後に確定</div>";
+  return G0.map((G,gi)=>{const ttl=SN[k]+(fn?"":" "+"AB"[gi]+"グループ");if(!G)return'<div class="note">'+ttl+": 前の試合の入力後に確定</div>";const R=bt&&bt[gi]?res(k,gi):null,by={};if(R)R.rows.forEach(r=>by[r.lane]=r);const dn=R&&R.rows.every(r=>r.ok),q=R?R.q:[],w=fn?7:5;
+   return tb(ttl,fn?["レーン","No","チーム","記録","PO","延長","順位"]:["レーン","No","チーム","記録","順位"],G.map((t,i)=>{if(!t)return[i+1,"","(未確定)",...Array(w-3).fill("")];const r=by[i+1],ok=r&&r.ok,v=bt&&state.rec[k+gi+"_"+i]||[];return[i+1,NOf(t.oi),esc(t.n),ok?r.r:"",...(fn?[v[1]||"",v[2]||""]:[]),ok?r.rank:""]}),G.map((t,i)=>{const r=by[i+1];return!!(dn&&r&&(fn?r.rank<4:q.includes(r)))}))}).join("")};
+ const col=(t,b)=>'<div class="bc"><div class="tl">'+t+'</div>'+b+'</div>';
+ return'<div class="bd">'+col("1回戦",c1)+col("2回戦・敗者復活①",s1("q2")+s1("e1"))+col("敗者復活②・準決勝",s1("e2")+s1("sf"))+col("決勝",s1("fn"))+'</div>'}
+let tvb=0;
+function tvrender(){if(tvb)return;const body=$("tvbody"),sec=$("tv");if(!body)return;sec.hidden=!state;if(!state)return;tvb=1;try{
+ const L=state.lanes,ng=Math.ceil(state.order.length/L),ch=(n,c,t)=>'<button type="button" class="chip '+c+'" data-t="'+esc(t)+'">'+n+'</button>',box=(h,cs)=>'<div class="tb"><h3>'+h+'</h3><div class="chips">'+cs+'</div></div>';
+ let h='<div class="tl">1回戦</div><div class="tr">';
+ for(let g=0;g<ng;g++){const{rows,q}=split(g),dn=rows.every(r=>r.ok);h+=box(GN[g]+"グループ",rows.slice().sort((a,b)=>a.lane-b.lane).map(r=>ch(g*L+r.lane,dn?(q.includes(r)?"q":"e"):"",(g*L+r.lane)+" "+r.name+(r.ok?" "+r.rank+"位 "+r.sum:""))).join(""))}
+ h+='</div><div class="ta">▼ 各グループ上位8チームが2回戦へ、残りが敗者復活①へ</div>';
+ const st=state.st||{},stage=(k,note)=>{h+='<div class="tl">'+SN[k]+'</div>';if(!st[k]){h+='<div class="note">'+note+'</div>';return}
+  h+='<div class="tr">'+st[k].map((G,gi)=>{const{rows,q}=res(k,gi),dn=rows.every(r=>r.ok),by={};rows.forEach(r=>by[r.lane]=r);
+   return box(k=="fn"?"決勝":"AB"[gi]+"グループ",G.map((t,i)=>{const r=by[i+1],n=NOf(t.oi),c=dn?((k=="fn"?r.rank<4:q.includes(r))?"q":"e"):"";return ch(n,c,n+" "+t.n+(r.ok?" "+r.rank+"位 "+r.r:""))}).join(""))}).join("")+'</div>'};
+ stage("q2","1回戦の「レーンを作る」を押すと表示します");stage("e1","");
+ h+='<div class="ta">▼ 2回戦上位6は準決勝へ、残り10は敗者復活②へ。敗者復活①上位6も敗者復活②へ</div>';
+ stage("e2","2回戦と敗者復活①の入力後に作成");
+ h+='<div class="ta">▼ 上位2が準決勝へ(2回戦上位6と合流)</div>';stage("sf","敗者復活②の入力後に作成");
+ h+='<div class="ta">▼ 各グループ4が決勝へ</div>';stage("fn","準決勝の入力後に作成");
+ body.innerHTML=board()}finally{tvb=0}}
+const _sg2=sgrender;sgrender=function(){_sg2();tvrender();vis();mbrender()};
+$("tvbody").onclick=e=>{const b=e.target.closest(".chip");if(b)$("tvsel").textContent=b.dataset.t};
+let busy=0,ab=0,cur=0,VIEW=false,DB=null,syncT=null,vno=0;
+const ML=()=>{const ng=Math.ceil(state.order.length/state.lanes),a=[];for(let g=0;g<ng;g++)a.push(["r1",g]);return a.concat([["e1",0],["e1",1],["q2",0],["q2",1],["e2",0],["e2",1],["sf",0],["sf",1],["fn",0]])};
+const mname=m=>m[0]=="r1"?"1回戦 "+GN[m[1]]+"グループ":SN[m[0]]+(m[0]=="fn"?"":" "+"AB"[m[1]]+"グループ");
+const mok=m=>m[0]=="r1"?true:!!(state.st&&state.st[m[0]]&&state.st[m[0]][m[1]]);
+const mdone=m=>m[0]=="r1"?split(m[1]).rows.every(r=>r.ok):mok(m)&&res(m[0],m[1]).rows.every(r=>r.ok);
+const sig=G=>G?G.map(x=>x.map(t=>t.n).join("|")).join("/"):"";
+const s2=g=>g?g.map(t=>t.n).join("|"):"";
+function clr(k,gi){const st=state.st;Object.keys(state.rec).forEach(x=>{if(x.startsWith(k+gi+"_"))delete state.rec[x]});if(k=="e2"&&st.sf&&st.sf[gi]){delete st.sf[gi];clr("sf",gi)}if(k=="sf"&&st.fn){delete st.fn;clr("fn",0)}}
+function auto(){if(ab||!state)return;ab=1;try{const o=lst1();
+ if(o&&(!state.st||sig(state.st.q2)!=sig(o.q2)||sig(state.st.e1)!=sig(o.e1))){state.st=o;state.rec={}}
+ const st=state.st;if(st)for(const nx of ["e2","sf","fn"]){const b=bld(nx);if(!b)continue;if(nx=="fn"){if(sig(st.fn)!=sig(b)){const had=st.fn;st.fn=b;if(had)clr("fn",0)}}else b.forEach((g,gi)=>{if(g&&(!st[nx]||!st[nx][gi]||s2(st[nx][gi])!=s2(g))){const had=st[nx]&&st[nx][gi];st[nx]=st[nx]||[];st[nx][gi]=g;if(had)clr(nx,gi)}})}
+}finally{ab=0}}
+function vis(){if(!state)return;const m=ML()[cur]||ML()[0],r=m[0]=="r1";$("r1").hidden=!r;$("sg").hidden=r||!state.st}
+function mbrender(){const sec=$("mb");sec.hidden=!state;if(!state){cur=0;cg=0;return}const M=ML(),nx=M.findIndex(m=>mok(m)&&!mdone(m));
+ $("mbar").innerHTML=M.map((m,i)=>'<button type="button" data-i="'+i+'" class="'+(i==cur?"on ":"")+(mdone(m)?"dn":"")+'"'+(mok(m)?'':' disabled')+'>'+(mdone(m)?"✓ ":(i==nx?"● ":""))+mname(m)+'</button>').join("");
+ [...$("mbar").children].forEach(b=>b.onclick=()=>go(+b.dataset.i));
+ $("mbmsg").textContent=nx<0?"全試合の入力が終わりました。":"次の試合: "+mname(M[nx])+"(✓は入力済み、●が次)"}
+function go(i){cur=i;const m=ML()[i];if(m[0]=="r1")cg=m[1];else{sk=m[0];sg=m[1]}r1render();sgrender()}
+$("nxt").onclick=()=>{const M=ML();let i=M.findIndex((m,j)=>j>cur&&mok(m)&&!mdone(m));if(i<0)i=M.findIndex(m=>mok(m)&&!mdone(m));if(i>=0){go(i);$("mb").scrollIntoView({behavior:"smooth"})}};
+function syncSoon(){if(!DB||VIEW)return;clearTimeout(syncT);syncT=setTimeout(async()=>{try{await DB.set({json:JSON.stringify(state),at:Date.now()})}catch(e){}},1500)}
+async function initDb(){try{if(typeof claude=="undefined")return;const db=await claude.use("db");if(!db)return;const u=await claude.use("user"),w=u?await u.canEdit():false;DB=db.doc("cbc/state");VIEW=!w||location.hash=="#viewer";
+ if(!VIEW){syncSoon();return}
+ document.body.classList.add("vm");$("hd").textContent="CBC 結果ビューア";$("vw").hidden=false;const to=setTimeout(()=>{$("vmsg").textContent="読み込みに時間がかかっています。"},10000);
+ DB.onSnapshot(s=>{clearTimeout(to);state=null;if(s.exists){try{state=JSON.parse(s.data().json)}catch(e){}}
+  if(state)render();tvrender();$("vw").hidden=false;$("vmsg").textContent=state?"チームNoを入れると、これまでの結果と次の試合が出ます。":"まだ大会のデータがありません。";vinfo()},e=>{$("vmsg").textContent="読み込めませんでした。"})}catch(e){}}
+function hl(){document.querySelectorAll("#tvbody tr.me").forEach(e=>e.classList.remove("me"));if(vno)document.querySelectorAll('#tvbody tr[data-no="'+vno+'"]').forEach(e=>e.classList.add("me"))}
+function nxl(k,gi,row,R){const q=R.q.includes(row),d=q?DQk[k]:DEk[k];if(d=="x")return"敗退";let ln=0;
+ if(R.rows.every(x=>x.ok)){const qs=R.q.slice().sort((a,b)=>a.t.oi-b.t.oi);
+  if(d=="sf"&&(k=="q2"||k=="e2"))ln=(k=="e2"?CT.q2:0)+qs.indexOf(row)+1;else if(d=="fn")ln=gi*CT.sf+qs.indexOf(row)+1;
+  else{const b=bld(d),A=b&&b[gi];ln=A?A.findIndex(t=>t.n==row.t.n)+1:0}}
+ return SN[d]+(d=="fn"?"":" "+"AB"[gi]+"グループ")+(ln?" レーン"+ln:"(レーンは入力後に確定)")}
+function vinfo(){const out=$("vout");if(!state){out.innerHTML="";hl();return}
+ const n=parseInt($("vno").value,10),L=state.lanes,N=state.order.length;vno=n>=1&&n<=N?n:0;
+ if(!vno){out.innerHTML='<p class="note">チームNoは1〜'+N+'です。</p>';hl();return}
+ const g=Math.floor((n-1)/L),lane=(n-1)%L+1,s=split(g),r=s.rows.find(x=>x.lane==lane),gd=s.rows.every(x=>x.ok);let h='<h3>'+n+' '+esc(state.order[n-1])+'</h3>';const line=t=>{h+='<div class="vl">'+t+'</div>'};
+ if(!r.ok)line('<b>1回戦 '+GN[g]+'グループ レーン'+lane+'</b> これから');
+ else{const isq=s.q.includes(r),same=(isq?s.q:s.rows.filter(x=>!s.q.includes(x))).slice().sort((a,b)=>a.lane-b.lane),ln=(g&1)*CUT+same.indexOf(r)+1;
+  line('<b>1回戦 '+GN[g]+'グループ レーン'+lane+'</b><br>1回目 '+r.a+' / 2回目 '+r.b+' / 合計 '+r.sum+' / '+r.rank+'位'+(r.lot?'(抽選)':'')+'<br>次: '+SN[isq?"q2":"e1"]+' '+"AB"[g>>1]+'グループ'+(gd?' レーン'+ln:'(グループの入力後に確定)'))}
+ const st=state.st||{};ORD.forEach(k=>{(st[k]||[]).forEach((G,gi)=>{const i=G.findIndex(t=>t.n==state.order[n-1]);if(i<0)return;const R=res(k,gi),row=R.rows.find(x=>x.lane==i+1),ttl='<b>'+SN[k]+(k=="fn"?"":" "+"AB"[gi]+"グループ")+' レーン'+(i+1)+'</b>';
+  if(!row.ok)return line(ttl+' これから');
+  line(ttl+'<br>記録 '+row.r+' / '+row.rank+'位'+(row.lot?'(抽選)':'')+'<br>'+(k=="fn"?(row.rank<4?["優勝","準優勝","3位"][row.rank-1]:row.rank+"位"):"次: "+(R.rows.every(x=>x.ok)?nxl(k,gi,row,R):"グループの入力後に確定")))})});
+ out.innerHTML=h;hl()}
+const _tv=tvrender;tvrender=function(){_tv();$("vw").hidden=!state;vinfo()};
+$("vno").oninput=vinfo;
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");
+ if(d){$("teams").value=d.input||"";$("lanes").value=d.lanes||16;
+  if(d.state&&Array.isArray(d.state.order)){state=d.state;$("teams").readOnly=true;$("lanes").readOnly=true}}}catch(e){}
+const DEFAULT=["星置レッドソックス","八丁平ジャイアンツ","ヤング五戸BBC","青森レッドロイヤルズ","会津ジュニアベースボールクラブ","表郷スポーツ少年団","箒根学童","西富ファイターズ","吉川ウイングス","三郷スターズ","寿ソフトボール","セントラルパークス","前田タイガース","ペガサス","中条ブルーインパルス","西南部サンボーイズ","東郷ヤンチャーズ","中央ジュニア","若草エコーズ","中央ジュニアベースボールクラブ","竜東スポーツ少年団","箕輪フェニックス","六合少年野球団","西山口野球少年団","双葉ドラゴンズ","亀城ベースボール","千里ヶ丘スポーツ少年団","近江富士ボーイズスポーツ少年団","SCユナイテッド","中筋スリースターズ","南恩加島子供会野球部","佃ホワイトスターズ","亀井タートルズ","鶴見連合子ども会","東播ナインストリーム","尾浜野球ニュー大和","金楽寺野球","井吹台少年団野球部","小寺少年団野球部","尼崎スピリットクラブ","大庄野球","王寺コンドル","桜井西ブラックベアーズ","新庄ハッピーボーイズ","二上スポーツ少年団","新庄ベースボールクラブ","船穂スカイラークス","山手野球スポーツ少年団","中条少年野球クラブ","平川野球スポーツ少年団","ANAN BASEBALL CLUB","八万ファイターズ","大見フェニックス","いの連合","CLUB ACE","中井フェニックス","本庄少年野球","三日月スラッガース","浜友少年野球クラブ","長崎東クラブ少年野球団","朝日少年野球部","加治木ホワイトヒーローズ","川崎タイガース","喜名キング"];
+if(!$("teams").value.trim())$("teams").value=DEFAULT.join("\n");
+updCount();render();if(state){const M=ML(),i=M.findIndex(m=>mok(m)&&!mdone(m));go(i<0?M.length-1:i)}initDb();
+</script>
+</body>
+</html>
