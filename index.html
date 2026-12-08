@@ -184,7 +184,7 @@ $("draw").addEventListener("click",()=>{
  if(teams.length<2){$("err").textContent="チームを2つ以上入力してください。";return}
  if(!L){$("err").textContent="レーン数は1以上の数字で入力してください。";return}
  $("err").textContent=dup.length?"同じ名前を除きました: "+dup.join("、"):"";
- state={order:shuffle(teams.slice()),lanes:L,at:new Date().toLocaleString("ja-JP")};
+ state={order:shuffle(teams.slice()),lanes:L,at:new Date().toLocaleString("ja-JP")};forcePush=true;
  $("teams").readOnly=true;$("lanes").readOnly=true;
  save();render();
  $("out").scrollIntoView({behavior:"smooth",block:"start"});
@@ -349,15 +349,53 @@ function go(i){cur=i;const m=ML()[i];if(m[0]=="r1")cg=m[1];else{sk=m[0];sg=m[1]}
 const API="https://script.google.com/macros/s/AKfycbzRi8XQI1ZvOpUCcTkOoR_20SincNG5DrThXnNGYL8Q-rDCUyWxNXJG9WLG9ONeeF4v/exec";
 const API_OK=()=>API&&!API.includes("XXXX");
 let PW="";try{PW=localStorage.getItem("cbc-pw")||""}catch(e){}
-let lastAt=-1;
-async function flush(){clearTimeout(syncT);if(VIEW||!API_OK())return;try{await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"set",pw:PW,json:JSON.stringify(state)})})}catch(e){}}
+let lastAt=-1,baseState=null,forcePush=false;
+const clone=o=>o?JSON.parse(JSON.stringify(o)):null;
+function mergeState(srv){
+ if(!srv)return state;
+ if(!state)return clone(srv);
+ if(JSON.stringify(srv.order)!==JSON.stringify(state.order))return null;
+ const out=clone(srv),mg=(so,lo,bo)=>{const o=Object.assign({},so||{});
+  for(const k in(lo||{})){if(!bo||JSON.stringify(bo[k])!==JSON.stringify(lo[k]))o[k]=lo[k]}
+  for(const k in(bo||{})){if(!lo||!(k in lo))delete o[k]}
+  return o};
+ out.r1=mg(srv.r1,state.r1,baseState&&baseState.r1);
+ out.rec=mg(srv.rec,state.rec,baseState&&baseState.rec);
+ return out}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({input:$("teams").value,lanes:$("lanes").value,state}))}catch(e){}}
+async function getSrv(){const r=await fetch(API+"?action=get&t="+Date.now()),d=await r.json();let srv=null;if(d&&d.json){try{srv=JSON.parse(d.json)}catch(e){}}return{d,srv}}
+async function flush(){clearTimeout(syncT);syncT=null;if(VIEW||!API_OK())return;
+ try{
+  if(state){const{d,srv}=await getSrv();
+   if(srv){const m=mergeState(srv);
+    if(m)state=m;
+    else if(!forcePush){state=srv;baseState=clone(srv);lastAt=d.at;persist();render();tvrender();mbrender();return}
+    lastAt=d.at}
+   try{auto()}catch(e){}}
+  await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"set",pw:PW,json:JSON.stringify(state)})});
+  forcePush=false;baseState=clone(state);persist();
+  try{const d2=(await getSrv()).d;if(d2)lastAt=d2.at}catch(e){}
+ }catch(e){}}
 function syncSoon(){if(VIEW)return;clearTimeout(syncT);syncT=setTimeout(flush,500)}
 async function poll(){try{const r=await fetch(API+"?action=get&t="+Date.now()),d=await r.json();
  if(d&&d.at!==lastAt){lastAt=d.at;state=null;try{state=JSON.parse(d.json)}catch(e){}
   if(state)render();tvrender();$("vw").hidden=false;$("vmsg").textContent=state?"\u30c1\u30fc\u30e0No\u3092\u5165\u308c\u308b\u3068\u3001\u3053\u308c\u307e\u3067\u306e\u7d50\u679c\u3068\u6b21\u306e\u8a66\u5408\u304c\u51fa\u307e\u3059\u3002":"\u307e\u3060\u5927\u4f1a\u306e\u30c7\u30fc\u30bf\u304c\u3042\u308a\u307e\u305b\u3093\u3002";vinfo()}}
  catch(e){$("vmsg").textContent="\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002"}}
+function adopt(srv){state=srv;baseState=clone(srv);persist();if(state){$("teams").readOnly=true;$("lanes").readOnly=true}render();tvrender();mbrender()}
+async function adminSync(){
+ try{const{d,srv}=await getSrv();if(!srv){if(state)syncSoon();return}
+  lastAt=d.at;
+  if(!state||JSON.stringify(srv.order)!==JSON.stringify(state.order)){adopt(srv);return}
+  const before=JSON.stringify(state),m=mergeState(srv);baseState=clone(srv);
+  if(m){state=m;if(JSON.stringify(m)!==before){persist();render();tvrender();mbrender()}
+   if(JSON.stringify(m)!==JSON.stringify(srv))syncSoon()}
+ }catch(e){if(state)syncSoon()}}
+async function adminPoll(){
+ if(syncT||forcePush)return;
+ const a=document.activeElement;if(a&&(a.tagName=="INPUT"||a.tagName=="TEXTAREA"))return;
+ try{const{d,srv}=await getSrv();if(!srv||d.at===lastAt)return;lastAt=d.at;adopt(srv)}catch(e){}}
 function initDb(){if(!API_OK()){if(VIEW)$("vmsg").textContent="\u8a2d\u5b9a\u304c\u307e\u3060\u3067\u3059(index.html\u306eAPI\u306e\u884c)\u3002";return}
- if(!VIEW){if(state)syncSoon();return}
+ if(!VIEW){adminSync();setInterval(adminPoll,15000);return}
  $("vw").hidden=false;poll();setInterval(poll,5000)}
 function hl(){document.querySelectorAll("#tvbody tr.me").forEach(e=>e.classList.remove("me"));if(vno)document.querySelectorAll('#tvbody tr[data-no="'+vno+'"]').forEach(e=>e.classList.add("me"))}
 function nxl(k,gi,row,R){const q=R.q.includes(row),d=q?DQk[k]:DEk[k];if(d=="x")return"敗退";let ln=0;
