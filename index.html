@@ -346,13 +346,19 @@ function mbrender(){const sec=$("mb");sec.hidden=!state;if(!state){cur=0;cg=0;re
  $("mbmsg").textContent=nx<0?"全試合の入力が終わりました。":"次の試合: "+mname(M[nx])+"(✓は入力済み、●が次)"}
 function go(i){cur=i;const m=ML()[i];if(m[0]=="r1")cg=m[1];else{sk=m[0];sg=m[1]}r1render();sgrender()}
 
-async function flush(){clearTimeout(syncT);if(DB&&!VIEW){try{await DB.set({json:JSON.stringify(state),at:Date.now()})}catch(e){}}}
-function syncSoon(){if(!DB||VIEW)return;clearTimeout(syncT);syncT=setTimeout(async()=>{try{await DB.set({json:JSON.stringify(state),at:Date.now()})}catch(e){}},500)}
-async function initDb(){try{if(typeof claude=="undefined")return;const db=await claude.use("db");if(!db){if(VIEW)$("vmsg").textContent="データを読み込めません。Claudeにログインしてから開き直してください。";return}DB=db.doc("cbc/state");
- if(!VIEW){syncSoon();return}
- $("vw").hidden=false;const to=setTimeout(()=>{$("vmsg").textContent="読み込みに時間がかかっています。"},10000);
- DB.onSnapshot(s=>{clearTimeout(to);state=null;if(s.exists){try{state=JSON.parse(s.data().json)}catch(e){}}
-  if(state)render();tvrender();$("vw").hidden=false;$("vmsg").textContent=state?"チームNoを入れると、これまでの結果と次の試合が出ます。":"まだ大会のデータがありません。";vinfo()},e=>{$("vmsg").textContent="読み込めませんでした。"})}catch(e){}}
+const API="https://script.google.com/macros/s/AKfycbzRi8XQI1ZvOpUCcTkOoR_20SincNG5DrThXnNGYL8Q-rDCUyWxNXJG9WLG9ONeeF4v/exec";
+const API_OK=()=>API&&!API.includes("XXXX");
+let PW="";try{PW=localStorage.getItem("cbc-pw")||""}catch(e){}
+let lastAt=-1;
+async function flush(){clearTimeout(syncT);if(VIEW||!API_OK())return;try{await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"set",pw:PW,json:JSON.stringify(state)})})}catch(e){}}
+function syncSoon(){if(VIEW)return;clearTimeout(syncT);syncT=setTimeout(flush,500)}
+async function poll(){try{const r=await fetch(API+"?action=get&t="+Date.now()),d=await r.json();
+ if(d&&d.at!==lastAt){lastAt=d.at;state=null;try{state=JSON.parse(d.json)}catch(e){}
+  if(state)render();tvrender();$("vw").hidden=false;$("vmsg").textContent=state?"\u30c1\u30fc\u30e0No\u3092\u5165\u308c\u308b\u3068\u3001\u3053\u308c\u307e\u3067\u306e\u7d50\u679c\u3068\u6b21\u306e\u8a66\u5408\u304c\u51fa\u307e\u3059\u3002":"\u307e\u3060\u5927\u4f1a\u306e\u30c7\u30fc\u30bf\u304c\u3042\u308a\u307e\u305b\u3093\u3002";vinfo()}}
+ catch(e){$("vmsg").textContent="\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002"}}
+function initDb(){if(!API_OK()){if(VIEW)$("vmsg").textContent="\u8a2d\u5b9a\u304c\u307e\u3060\u3067\u3059(index.html\u306eAPI\u306e\u884c)\u3002";return}
+ if(!VIEW){if(state)syncSoon();return}
+ $("vw").hidden=false;poll();setInterval(poll,5000)}
 function hl(){document.querySelectorAll("#tvbody tr.me").forEach(e=>e.classList.remove("me"));if(vno)document.querySelectorAll('#tvbody tr[data-no="'+vno+'"]').forEach(e=>e.classList.add("me"))}
 function nxl(k,gi,row,R){const q=R.q.includes(row),d=q?DQk[k]:DEk[k];if(d=="x")return"敗退";let ln=0;
  if(R.rows.every(x=>x.ok)){const qs=R.q.slice().sort((a,b)=>a.t.oi-b.t.oi);
@@ -374,16 +380,16 @@ const _tv=tvrender;tvrender=function(){_tv();$("vw").hidden=!state;vinfo()};
 $("vno").oninput=vinfo;
 document.body.classList.toggle("vm",VIEW);$("al").hidden=!VIEW;$("lo").hidden=VIEW;
 $("alb").onclick=()=>{$("alf").hidden=false;$("pw").focus()};
-$("alg").onclick=()=>{if($("pw").value.trim().toUpperCase()=="CBC"){try{localStorage.setItem("cbc-admin","1")}catch(e){}location.reload()}else $("alm").textContent="パスワードが違います。"};
+$("alg").onclick=async()=>{const p=$("pw").value.trim();$("alm").textContent="\u78ba\u8a8d\u4e2d...";if(!API_OK()){$("alm").textContent="API\u304c\u672a\u8a2d\u5b9a\u3067\u3059\u3002";return}
+ try{const r=await fetch(API+"?action=check&pw="+encodeURIComponent(p)),d=await r.json();if(d.ok){try{localStorage.setItem("cbc-admin","1");localStorage.setItem("cbc-pw",p)}catch(e){}location.reload()}else $("alm").textContent="\u30d1\u30b9\u30ef\u30fc\u30c9\u304c\u9055\u3044\u307e\u3059\u3002"}catch(e){$("alm").textContent="\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002"}};
 $("pw").onkeydown=e=>{if(e.key=="Enter")$("alg").click()};
-$("lo").onclick=async()=>{await flush();try{localStorage.removeItem("cbc-admin")}catch(e){}location.reload()};
-$("pdfb").onclick=async()=>{if(!state)return;const m=$("pdfm");m.textContent="作成中...";let w=null;try{const dl=await claude.use("downloads");if(!dl){m.textContent="この環境では保存できません。";return}
- w=document.createElement("div");w.style.cssText="position:fixed;left:-99999px;top:0;width:1500px;padding:16px;background:#fff;color:#111;--bg:#fff;--card:#fff;--text:#111;--sub:#555;--line:#bbb;--acc:#2c6b4a;--acc-t:#fff;--soft:#e3eee6";
+$("lo").onclick=async()=>{await flush();try{localStorage.removeItem("cbc-admin");localStorage.removeItem("cbc-pw")}catch(e){}location.reload()};
+$("pdfb").onclick=async()=>{if(!state)return;const m=$("pdfm");m.textContent="作成中...";let w=null;try{w=document.createElement("div");w.style.cssText="position:fixed;left:-99999px;top:0;width:1500px;padding:16px;background:#fff;color:#111;--bg:#fff;--card:#fff;--text:#111;--sub:#555;--line:#bbb;--acc:#2c6b4a;--acc-t:#fff;--soft:#e3eee6";
  w.innerHTML='<h2 style="margin:0 0 8px">キャッチボールクラシック全国大会 トーナメント図</h2>'+board();document.body.appendChild(w);const bd=w.querySelector(".bd");if(bd)bd.style.overflow="visible";
  const c=await html2canvas(w,{scale:2,backgroundColor:"#fff"});w.remove();w=null;
  const pdf=new window.jspdf.jsPDF({orientation:"p",unit:"mm",format:"a3"}),r=Math.min(297/c.width,420/c.height);
  pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,c.width*r,c.height*r);
- await dl.save({filename:"キャッチボールクラシック_トーナメント図.pdf",data:pdf.output("blob")});m.textContent="保存しました。"}catch(e){if(w)w.remove();m.textContent="保存できませんでした。"}};
+ pdf.save("キャッチボールクラシック_トーナメント図.pdf");m.textContent="保存しました。"}catch(e){if(w)w.remove();m.textContent="保存できませんでした。"}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");
  if(d){$("teams").value=d.input||"";$("lanes").value=d.lanes||16;
   if(d.state&&Array.isArray(d.state.order)){state=d.state;$("teams").readOnly=true;$("lanes").readOnly=true}}}catch(e){}
